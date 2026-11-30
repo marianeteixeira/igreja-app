@@ -1,7 +1,7 @@
 # IgrejaApp — Regras de Negócio
 
-**Versão:** 0.1  
-**Última revisão:** 10/11/2026  
+**Versão:** 0.2  
+**Última revisão:** 30/11/2026  
 **Status:** Documento em evolução
 
 ## 1. Objetivo e convenções
@@ -65,7 +65,7 @@ Condição lógica prevista:
 IsIngressada = 0 OR OrganizacaoId IS NOT NULL
 ```
 
-**Situação:** definida; restrição `CHECK` ainda não implementada.
+**Situação:** implementada por `CK_Pessoa_Organizacao`; teste negativo validado na Semana 02.
 
 ### RN-PES-03 — Organização opcional para não ingressados
 Uma pessoa com `IsIngressada = 0` pode possuir uma organização vinculada ou manter `OrganizacaoId = NULL`.
@@ -112,7 +112,7 @@ Uma atividade poderá ser organizada por mais de uma organização.
 ### RN-ATI-03 — Participação entre organizações
 Uma atividade poderá receber pessoas de organizações diferentes das que a organizam. O vínculo de uma pessoa a uma organização não impede sua participação em atividades de outras organizações.
 
-**Situação:** definida; a futura tabela `Presenca` deverá respeitar a regra.
+**Situação:** contemplada pela estrutura de `Presenca`, sem restrição de igualdade entre organização da pessoa e organizadora.
 
 ### RN-ATI-04 — Departamentos envolvidos
 Uma atividade poderá envolver diferentes departamentos, incluindo departamentos responsáveis e departamentos participantes. A modelagem detalhada desses papéis permanece pendente.
@@ -143,27 +143,27 @@ O público-alvo identifica a quem a atividade se destina. Para a apuração de a
 ### RN-PRE-01 — Registro de comparecimento
 No MVP, a tabela `Presenca` armazenará somente comparecimentos efetivos. A ausência de registro, isoladamente, não comprova falta.
 
-**Situação:** definida; tabela ainda não implementada.
+**Situação:** tabela `Presenca` implementada; ausência continua dependente de critérios futuros.
 
 ### RN-PRE-02 — Unicidade da presença
 Uma pessoa não poderá ter mais de um registro de presença para a mesma atividade. A combinação `(PessoaId, AtividadeId)` será a chave primária composta da tabela `Presenca`.
 
-**Situação:** definida; implementação pendente.
+**Situação:** implementada pela PK composta; teste negativo validado.
 
 ### RN-PRE-03 — Integridade referencial
 Cada presença deverá referenciar uma pessoa e uma atividade existentes, por meio de chaves estrangeiras.
 
-**Situação:** definida; implementação pendente.
+**Situação:** implementada pelas FKs; testes negativos validados.
 
 ### RN-PRE-04 — Presença de outras organizações
 Pessoas de outras organizações poderão ter presença registrada, independentemente da organização responsável ou do público-alvo da atividade.
 
-**Situação:** definida; implementação pendente.
+**Situação:** contemplada pela estrutura; massa do laboratório permite participação entre organizações.
 
 ### RN-PRE-05 — Observação opcional
 Cada registro de presença poderá conter `Observacao NVARCHAR(500) NULL`, para registrar informações complementares sobre a participação, inclusive quando ocorrer sem confirmação prévia.
 
-**Situação:** definida; implementação pendente.
+**Situação:** implementada como `Observacao NVARCHAR(500) NULL`.
 
 ### RN-PRE-06 — Data de lançamento
 No MVP, a tabela `Presenca` não terá campo específico para data e hora do lançamento. Auditoria e rastreamento de alterações poderão ser avaliados futuramente.
@@ -267,7 +267,6 @@ O sistema deverá considerar o registro de ações administrativas relevantes, e
 
 ## 8. Pendências e decisões futuras
 
-- Modelagem da tabela `Presenca` e implementação do `CHECK` de vínculo de pessoas.
 - Estrutura de endereço compartilhado e histórico de endereço das organizações.
 - Classificações oficiais, concessões e histórico.
 - Departamentos e alterações de departamento ao longo do tempo.
@@ -285,6 +284,8 @@ O sistema deverá considerar o registro de ações administrativas relevantes, e
 | Data | Versão | Alteração |
 |---|---|---|
 | 10/11/2026 | 0.1 | Consolidação das regras das Semanas 1 e 2; decisões sobre presença, ausências calculadas, confirmação, público-alvo independente dos organizadores e permissões administrativas. |
+
+| 30/11/2026 | 0.2 | Atualização documental dos status de CHECK e Presenca conforme esquema implementado; sem alteração de regras funcionais. |
 
 ---
 

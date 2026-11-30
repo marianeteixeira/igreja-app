@@ -1,9 +1,9 @@
 # IgrejaApp — Contexto e continuidade dos estudos
 
-**Versão:** 1.0 | **Atualização:** 25/11/2026  
-**Marco:** Semana 03, Dia 02 concluído | **Próximo desafio:** 98  
+**Versão:** 1.1 | **Atualização:** 30/11/2026  
+**Marco:** Semana 03, objetivos técnicos concluídos | **Próximo desafio:** 108  
 **Repositório:** https://github.com/marianeteixeira/igreja-app  
-**Último commit confirmado:** `0817e38` — `feat: conclui geracao de massa de dados do laboratorio`
+**Último commit confirmado:** `b8d518f` — `docs: registra estudos de desempenho e cria indice de conhecimentos` (encerramento semanal ainda não confirmado)
 
 ## 1. Finalidade e uso deste documento
 
@@ -24,7 +24,7 @@ A estudante atua profissionalmente como analista de sistemas. Possui conheciment
 - Evitar exercícios excessivamente básicos ou repetitivos. Aumentar a complexidade conforme o domínio demonstrado.
 - Não confundir uma solução fornecida pela professora com uma solução desenvolvida autonomamente pela estudante.
 - Validar resultados reais apresentados pela estudante antes de declarar uma execução bem-sucedida.
-- Manter a numeração dos desafios entre conversas. Último desafio abordado: 97.
+- Manter a numeração dos desafios entre conversas. Último desafio abordado: 107.
 - Não modificar regras de negócio nem o plano de 24 semanas sem necessidade justificada e discussão com a estudante.
 - Ao final, produzir relatório técnico em Markdown, com explicações didáticas, revisão de conceitos relevantes, dificuldades, correções, resultados confirmados, pendências e planejamento da próxima sessão.
 
@@ -40,7 +40,7 @@ O PDF original do plano de estudos Backend .NET + SQL Server (v2) é a referênc
 |---|---|---|
 | 01 | Modelo inicial, tabelas e fundamentos | Concluída |
 | 02 | Presença, integridade e consultas | Concluída |
-| 03 | Massa de dados e planos de execução | Dias 01 e 02 concluídos; Dia 03 pendente |
+| 03 | Massa de dados e planos de execução | Objetivos técnicos concluídos; Git semanal pendente |
 | 04 | Índices e métricas; índice composto, INCLUDE, STATISTICS IO/TIME | Prevista |
 | 05 | JOINs e cardinalidade | Prevista |
 | 06 | Funções de janela, CTE, CROSS APPLY e paginação | Prevista |
@@ -86,7 +86,7 @@ Consultar `docs/regras-de-negocio.md` para a versão oficial das regras. Não tr
 
 ## 6. Ambiente e estrutura atual
 
-Windows, SQL Server 2019 (versão 15.0 RTM observada no SSMS), SSMS, VS Code e Git. Branch `main`. Banco `IgrejaApp` para desenvolvimento; `IgrejaApp_Laboratorio` para experimentos de desempenho. Versão exata do SSMS ainda não confirmada.
+Windows, SQL Server 2019 (versão 15.0 RTM observada no SSMS), SSMS, VS Code e Git. Branch `main`. Banco `IgrejaApp` para desenvolvimento; `IgrejaApp_Laboratorio` para experimentos de desempenho. SSMS informado: 15.0.18369.0 (versão interna).
 
 ### Esquema implementado
 
@@ -112,14 +112,18 @@ igreja-app/
     002-insercao-dados-teste.sql
     003-consultas-relatorios.sql
     004-geracao-massa-dados.sql
+    005-analise-desempenho.sql
   docs/regras-de-negocio.md
   estudos/
     contexto-dos-estudos.md
+    indice.md
     semana-01/
     semana-02/
     semana-03/
       dia-01.md
       dia-02.md
+      dia-03-parte-01.md
+      dia-03-parte-02.md (preparado; salvamento pendente)
 ```
 
 Manter o esquema SQL consolidado em 001 e os dados fictícios e testes em 002, utilizando o histórico do Git em vez de múltiplos scripts de pequenas alterações nesta fase. Reavaliar quando forem estudadas migrations do EF Core. O plano em PDF deve permanecer como referência; confirmar seu nome e localização reais antes de citar um caminho.
@@ -161,6 +165,77 @@ Criação do laboratório separado; geração set-based de 10 organizações e 1
 
 A estudante desenvolveu as fórmulas com orientação progressiva. Dificuldades principais: distinguir JOIN de UNION ALL; diferenciar multiplicação de linhas de agrupamento; distribuir presenças entre mil atividades sem limitar o resultado a dez; reconhecer quando ROW_NUMBER é desnecessário. Corrigiu a data inicial subtraindo 1 da sequência e utilizou CAST para DATETIME2. Aprendeu EXISTS para verificar existência e os parâmetros de THROW. Relatório e script 004 versionados no commit 0817e38; push confirmado.
 
+### Semana 03 — Dia 03, Parte 01 (27/11), desafios 98–103
+
+Planos estimados A/B/C: PessoaId = 50000 (Seek, 1/1 linha), OrganizacaoId = 5 (Scan, 100000/10000), IsAtiva = 1 (Scan, 100000/100000); todos PK_Pessoa. Custos 0,0032831; 0,588838; 0,588838. Commit b8d518f confirmado.
+
+### Semana 03 — Dia 03, Parte 02 (30/11), desafios 104–107
+
+#### 2. Desafio 104 — Seletividade
+
+Resultado inicial: 4/5, com ressalvas em Scan e diagnóstico. A estudante inicialmente inverteu o filtro IsAtiva = 1. Em uma tabela hipotética de 100 mil pessoas com 500 ativas, esse filtro retorna 0,5%, sendo mais seletivo que um filtro que retorna 95% ou 100%. A seletividade depende do valor pesquisado, não apenas da coluna. Um índice pode ajudar a recuperar uma pequena fração da tabela, mas projeção, distribuição e manutenção também importam.
+
+Reforço 104.1: 4/4. Em cenário hipotético com 98 mil ingressados e 2 mil não ingressados, IsIngressada = 0 retorna 2% e tem maior potencial de benefício com índice adequado. Sem esse índice, ambas as consultas podem realizar Scan completo. Linhas descartadas não implicam necessariamente trabalho evitável.
+
+#### 3. Desafio 104.2 — Consultas equivalentes
+
+A estudante propôs pesquisar o inverso da condição usando NOT IN. A subconsulta foi corrigida para retornar apenas PessoaId. Como PessoaId e IsAtiva não são nulos e IsAtiva é BIT, as consultas abaixo são equivalentes na estrutura atual.
+
+```sql
+SELECT * FROM Pessoa WHERE IsAtiva = 1;
+SELECT * FROM Pessoa WHERE PessoaId NOT IN (
+    SELECT PessoaId FROM Pessoa WHERE IsAtiva = 0
+);
+```
+
+A massa contém 100 mil pessoas ativas. Ambas retornam 100 mil pessoas; a subconsulta não encontra inativos. O SQL Server não é obrigado a executar a subconsulta primeiro.
+
+Planos estimados observados: A contém um Clustered Index Scan; B contém dois Clustered Index Scan e Merge Join (Left Anti Semi Join). O operador lógico exclui correspondências; o algoritmo físico Merge Join aproveita entradas ordenadas. Ambos os scans de B têm Ordered = True. A apresentou 32% e B 68% do custo estimado do lote (32% deduzido do complemento). Resultado da investigação: quatro respostas corretas e uma parcial, sobre custo acumulado.
+
+#### 4. Desafios 104.3 e 104.4 — Custos
+
+| Operador | Custo próprio estimado | Custo acumulado estimado |
+|---|---:|---:|
+| Scan A | 0,588838 | 0,588838 |
+| Scan B.1 | 0,588838 | 0,588838 |
+| Scan B.2 | 0,588838 | 0,588838 |
+| Merge Join B | 0,063604 | 1,24128 |
+| SELECT B | 0 | 1,24128 |
+
+O custo acumulado inclui o próprio operador e seus descendentes. Somar os custos acumulados de todos os operadores duplicaria valores. O custo de B foi aproximadamente 2,11 vezes o de A; isso não equivale a duração real. A estudante identificou os três valores solicitados em 104.3, precisou de explicação do conceito e validou 104.4 com 4/4 (exemplo Scan 0,80, Filter 0,20, SELECT 0; acumulados 0,80, 1,00 e 1,00).
+
+Missing Index (Impact 40.5502) sugeriu índice nonclustered em IsAtiva. Trata-se de estimativa de benefício, não garantia de ganho real; avaliar na Semana 04, sem criar índice agora.
+
+#### 5. Desafio 105 — Predicate e Seek Predicates
+
+```sql
+SELECT * FROM Pessoa WHERE PessoaId BETWEEN 1000 AND 2000 AND IsAtiva = 1;
+```
+
+Plano estimado: Clustered Index Seek em PK_Pessoa; Seek Predicates delimitam PessoaId >= 1000 e <= 2000; Predicate residual avalia IsAtiva = 1 apenas no intervalo acessado. Estimativa de leitura e saída: 1.001 linhas; custo 0,0088275; I/O 0,0075694; CPU 0,0012581; Ordered True. Um Seek pode retornar várias linhas e examinar mais linhas do que produz. Resultado: 6/6 com ressalva sobre o alcance do predicado residual. Conversões implícitas nos parâmetros foram observadas, sem diagnóstico de problema.
+
+#### 6. Desafio 106 — Planos reais
+
+Ctrl+L gera plano estimado sem executar a consulta; Ctrl+M habilita o plano real e F5 executa. O plano real mantém custos estimados e acrescenta contadores de execução. A estudante identificou corretamente os 15 valores solicitados nas capturas.
+
+| Propriedade | A | B.1 | B.2 |
+|---|---:|---:|---:|
+| Estimated Number of Rows Per Execution | 100000 | 100000 | 1 |
+| Actual Number of Rows for All Executions | 100000 | 100000 | 0 |
+| Estimated Number of Rows to be Read | 100000 | 100000 | 100000 |
+| Number of Rows Read | 100000 | 100000 | 100000 |
+| Number of Executions | 1 | 1 | 1 |
+
+Os nomes acima são os observados na versão do SSMS da estudante. Comparar estimativas por execução com valores reais acumulados exige considerar o número de execuções. B.2 apresentou superestimação de uma linha; causa não investigada. Não há evidência de que essa pequena diferença tenha causado um plano inadequado. B examinou 200 mil linhas somando os scans; A examinou 100 mil. Linhas não equivalem a páginas, CPU ou duração.
+
+#### 7. Desafio 107 — Diagnóstico
+
+5/5 com ressalva terminológica: superestimação de cardinalidade não é superestimação de execuções. Recomendação validada: filtro direto, por menor trabalho observado e ausência de comparação adicional. Não generalizar para todas as consultas NOT IN. Não foram coletadas métricas comparativas de STATISTICS IO/TIME nem criados índices.
+
+#### 8. Retrospectiva semanal
+
+Estudante: principal aprendizado foi interpretar planos estimados e reais e compreender por que índices não garantem melhora. Necessita praticar leitura das propriedades dos planos. Avaliação positiva da metodologia; deseja mantê-la. Professora: preservar experimentos e hipóteses, dimensionar melhor os exercícios e respeitar os últimos 15 minutos para documentação. A semana exigiu divisão da última aula; plano oficial preservado. Próxima semana: rotina de identificação de operadores, índices, linhas, cardinalidade, custos, métricas e conclusão.
+
 ## 9. Laboratório: geração e resultados confirmados
 
 | Tabela | Registros |
@@ -194,7 +269,7 @@ DATEADD(DAY, Sequencia - 1, CAST('2024-01-01T19:00:00' AS DATETIME2))
 
 O script 004 utiliza DB_NAME e THROW 50001 para proteger o banco; EXISTS e códigos 50002–50006 para verificar tabelas vazias. A proteção depende da execução do lote completo, não de inserções isoladas. Tabelas vazias não garantem IDENTITY reiniciado. O script pressupõe identificadores nos intervalos previstos e ainda não possui tratamento transacional integral. Não executar novamente as inserções no laboratório preenchido; selecionar apenas as consultas de validação.
 
-A massa é determinística e predominantemente uniforme, adequada a experimentos iniciais controlados, mas não representa a diversidade de produção. Todas as pessoas são ativas e ingressadas; horários e frequências são fixos; organizações adicionais concentram-se nos IDs 1 e 6. Essas características podem afetar seletividade, estatísticas e estimativas do otimizador. Não houve comparação de desempenho medida até este marco.
+A massa é determinística e predominantemente uniforme, adequada a experimentos iniciais controlados, mas não representa a diversidade de produção. Todas as pessoas são ativas e ingressadas; horários e frequências são fixos; organizações adicionais concentram-se nos IDs 1 e 6. Essas características podem afetar seletividade, estatísticas e estimativas do otimizador. Foram comparados contadores reais de linhas em 30/11; métricas IO/TIME ainda pendentes.
 
 ## 10. Conceitos a preservar e revisar
 
@@ -221,20 +296,11 @@ Priorizar revisão prática das dificuldades com CROSS JOIN, GROUP BY, UNION ALL
 
 ### IntelliSense
 
-Ctrl+Shift+R resolveu o reconhecimento de tabelas, mas permaneceram sublinhados em THROW e END. O teste isolado retornou intencionalmente `Msg 50001, Level 16, State 1` com a mensagem definida. A estudante informou que funciona apesar das marcações. Provável falso positivo do IntelliSense; causa específica e versão do SSMS ainda não confirmadas. Verificar brevemente na próxima aula, sem substituir THROW nem executar novamente a geração completa. Não confundir marcação do editor com erro efetivo do servidor.
+Ctrl+Shift+R resolveu o reconhecimento de tabelas, mas permaneceram sublinhados em THROW e END. O teste isolado retornou intencionalmente `Msg 50001, Level 16, State 1` com a mensagem definida. A estudante informou que funciona apesar das marcações. Provável falso positivo do IntelliSense; causa específica ainda não confirmada; versão interna informada 15.0.18369.0. Atualização do SSMS pode ser avaliada posteriormente, sem substituir THROW nem executar novamente a geração completa. Não confundir marcação do editor com erro efetivo do servidor.
 
-### Semana 03 — Dia 03
+### Semana 04 — Índices e métricas
 
-Começar pelo desafio 98, após confirmar o tempo disponível. Objetivo: introdução aos planos de execução usando o laboratório já preenchido.
-
-- Explicar otimizador, plano estimado e plano real.
-- Analisar uma consulta sobre Pessoa, identificar operadores, Scan/Seek e estimativas de cardinalidade.
-- Comparar linhas estimadas e reais; interpretar custos como estimativas, não tempos medidos.
-- Registrar evidências dos planos e conclusões no relatório `estudos/semana-03/dia-03.md`.
-- Reservar os últimos 15 minutos para documentação e Git.
-- Manter índices compostos, INCLUDE e comparação detalhada com STATISTICS IO/TIME para a Semana 04.
-
-Não iniciar novamente a geração de massa. Não declarar resultados de planos antes de receber evidências. A sequência de exercícios ainda será definida durante a aula.
+Retomar no desafio 108, após confirmar tempo disponível. Índice composto com OrganizacaoId à esquerda, INCLUDE, comparação antes/depois com STATISTICS IO/TIME e início do exercício de aniversariantes conforme plano oficial. Investigar sugestão Missing Index em IsAtiva sem assumir benefício. Reforçar leitura das propriedades dos planos. Não recriar a massa.
 
 ## 12. Rotina de manutenção do contexto
 
@@ -244,4 +310,14 @@ Sugestão de organização: uma conversa por semana dentro do mesmo projeto. A c
 
 ## 13. Instrução curta para retomada
 
-> Continue minha formação Backend .NET + SQL Server no projeto IgrejaApp. Consulte contexto-dos-estudos.md, o plano original e os relatórios relevantes. Atue como professora, com desafios progressivos e sem entregar soluções completas antes da minha tentativa. Preserve regras de negócio, numeração e cronograma. Confirme o tempo disponível e reserve 15 minutos para encerramento. O último marco registrado é Semana 03, Dia 02 concluído; a próxima aula é Semana 03, Dia 03, desafio 98, sobre planos de execução. Se algum documento estiver indisponível, informe a lacuna antes de presumir seu conteúdo.
+> Continue minha formação Backend .NET + SQL Server no projeto IgrejaApp. Consulte contexto-dos-estudos.md, o plano original e os relatórios relevantes. Atue como professora, com desafios progressivos e sem entregar soluções completas antes da minha tentativa. Preserve regras de negócio, numeração e cronograma. Confirme o tempo disponível e reserve 15 minutos para encerramento. O último marco é Semana 03 tecnicamente concluída; retomar Semana 04, desafio 108, após confirmar Git semanal. Se algum documento estiver indisponível, informe a lacuna antes de presumir seu conteúdo.
+
+
+## 14. Formação profissional e manutenção
+
+Quatro pilares complementares: Backend, gestão ágil, engenharia de software e práticas DevOps. Introduzir backlog e GitHub Projects progressivamente a partir da Semana 04; Issues e critérios de aceitação nas semanas seguintes; branches e PRs a partir da etapa C#, sem alterar o plano oficial. Retrospectiva semanal, rastreabilidade e distinção entre implementação e validação. Atualizar indice.md a cada aula e substituir suas fontes semanalmente. Preservar os últimos 15 minutos para documentação e Git.
+
+## 15. Histórico de versões
+
+- 1.0 (25/11/2026): continuidade até desafio 97.
+- 1.1 (30/11/2026): desafios 98–107, retrospectiva, práticas profissionais e retomada na Semana 04.

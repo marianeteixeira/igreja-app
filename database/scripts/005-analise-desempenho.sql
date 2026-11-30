@@ -3,6 +3,7 @@
 Projeto: IgrejaApp
 Arquivo: 005-analise-desempenho.sql
 Data de criação: 27/11/2026
+Última atualização: 30/11/2026
 Banco de dados: IgrejaApp_Laboratorio
 
 Objetivo:
@@ -407,3 +408,29 @@ A criação de índices e a comparação de métricas
 com STATISTICS IO e STATISTICS TIME serão realizadas
 na Semana 04.
 */
+
+-----------------------------------------------------------------
+------------ Semana 03 - Dia 03 - Parte 02 -----------------------
+-----------------------------------------------------------------
+-- Desafios 104.2 a 104.4 e 106: comparar consultas equivalentes.
+-- Ctrl+L: estimado; Ctrl+M e F5: real. Executar individualmente.
+SELECT * FROM Pessoa WHERE IsAtiva = 1;
+
+SELECT * FROM Pessoa WHERE PessoaId NOT IN (
+    SELECT PessoaId FROM Pessoa WHERE IsAtiva = 0
+);
+/*
+A: Scan, custo 0,588838; B: dois Scans e Merge Join (Left Anti Semi Join).
+B: custo próprio do Merge Join 0,063604; custo total 1,24128.
+Planos reais: A leu e retornou 100000; B.1 leu e retornou 100000;
+B.2 leu 100000, estimou saída 1 e retornou 0. Cada Scan executou uma vez.
+Missing Index Impact 40.5502: avaliar na Semana 04, não criar agora.
+*/
+
+-- Desafio 105: Seek por intervalo e predicado residual.
+SELECT * FROM Pessoa
+WHERE PessoaId BETWEEN 1000 AND 2000 AND IsAtiva = 1;
+/* Plano estimado: PK_Pessoa, Clustered Index Seek; leitura e saída
+1001; custo 0,0088275; Seek Predicates em PessoaId e Predicate em IsAtiva.
+Desafio 107: preferir filtro direto neste cenário. Não foram medidas
+CPU, páginas ou duração comparativa. Próximo desafio: 108. */

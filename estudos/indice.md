@@ -1,10 +1,10 @@
 # IgrejaApp — Índice de estudos
 
 **Formação:** Backend .NET + SQL Server  
-**Versão:** 1.0  
-**Última atualização:** 27/11/2026  
-**Marco atual:** Semana 03 — Dia 03 — Parte 01  
-**Último desafio realizado:** 103
+**Versão:** 1.1  
+**Última atualização:** 30/11/2026  
+**Marco atual:** Semana 03 — encerramento técnico  
+**Último desafio realizado:** 107
 
 ## 1. Finalidade
 
@@ -184,6 +184,16 @@ A organização permite consultar os conteúdos por assunto ou pela sequência c
 | CONVERT_IMPLICIT — introdução | [Seção 25 — Parte 01](semana-03/dia-03-parte-01.md#25-predicate-e-conversão-implícita) |
 
 **Observação:** as referências denominadas Parte 01 nesta seção pertencem à Semana 03 — Dia 03 — Parte 01.
+
+| Assunto complementar | Referência |
+|---|---|
+| Seletividade e reforço | [Parte 02, seção 2](semana-03/dia-03-parte-02.md#2-desafio-104--seletividade) |
+| NOT IN, Merge Join e Left Anti Semi Join | [Parte 02, seção 3](semana-03/dia-03-parte-02.md#3-desafio-1042--consultas-equivalentes) |
+| Custos e Missing Index | [Parte 02, seção 4](semana-03/dia-03-parte-02.md#4-desafios-1043-e-1044--custos) |
+| Predicado residual | [Parte 02, seção 5](semana-03/dia-03-parte-02.md#5-desafio-105--predicate-e-seek-predicates) |
+| Planos reais e cardinalidade | [Parte 02, seção 6](semana-03/dia-03-parte-02.md#6-desafio-106--planos-reais) |
+| Diagnóstico | [Parte 02, seção 7](semana-03/dia-03-parte-02.md#7-desafio-107--diagnóstico) |
+| Retrospectiva | [Parte 02, seção 8](semana-03/dia-03-parte-02.md#8-retrospectiva-semanal) |
 
 ### 3.9. Ferramentas e ambiente de desenvolvimento
 
@@ -424,23 +434,10 @@ Conteúdos:
 - introdução a conversões implícitas;
 - comparação prática de três planos estimados.
 
-#### Dia 03 — Parte 02 — Planos de execução reais
+#### [Dia 03 — Parte 02 — Planos de execução reais](semana-03/dia-03-parte-02.md)
 
-**Situação:** planejado.  
-**Próximo desafio:** 104.
-
-Conteúdo previsto:
-
-- revisão de Scan e Seek;
-- revisão de constraints e índices;
-- seletividade;
-- Predicate versus Seek Predicates;
-- geração de planos reais;
-- cardinalidade estimada versus real;
-- diagnóstico de desempenho;
-- retrospectiva semanal.
-
-O link para o relatório será incluído após a realização da sessão.
+**Situação:** objetivos técnicos validados; documentação e Git pendentes.
+**Desafios:** 104–107. Próximo: 108.
 
 ## 5. Scripts SQL
 
@@ -486,13 +483,16 @@ Esta seção registra conceitos que apresentaram dificuldades ou que ainda neces
 | JOIN versus UNION ALL | [Semana 03 — Dia 02](semana-03/dia-02.md) | Revisar em novos exercícios |
 | Distribuição circular com módulo | [Semana 03 — Dia 02](semana-03/dia-02.md) | Revisar em novos exercícios |
 | Quando utilizar ROW_NUMBER | [Semana 03 — Dia 02](semana-03/dia-02.md) | Revisar em novos exercícios |
-| Constraints que criam índices | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Reforço pendente |
-| FOREIGN KEY versus índice | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Reforço pendente |
-| Índice versus estratégia de acesso | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Reforço pendente |
-| Seletividade | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Reforço pendente |
-| Linhas lidas versus retornadas | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Reforço pendente |
-| Predicate versus Seek Predicates | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Aprofundamento pendente |
-| Planos de execução reais | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Prática pendente |
+| Constraints que criam índices | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Validado após reforço |
+| FOREIGN KEY versus índice | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Validado após reforço |
+| Índice versus estratégia de acesso | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Validado após reforço |
+| Seletividade | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Validado após reforço |
+| Linhas lidas versus retornadas | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Validado após reforço |
+| Predicate versus Seek Predicates | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Validado na Parte 02 |
+| Planos de execução reais | [Semana 03 — Dia 03 — Parte 01](semana-03/dia-03-parte-01.md) | Validado na Parte 02 |
+
+| Leitura das propriedades dos planos | [Parte 02](semana-03/dia-03-parte-02.md) | Reforço contínuo solicitado pela estudante |
+| Merge Join, Left Anti Semi Join e Missing Index | [Parte 02](semana-03/dia-03-parte-02.md) | Introduzidos; aprofundar |
 
 Os assuntos deverão ter seus status revisados conforme novos exercícios forem realizados e validados.
 
@@ -537,3 +537,4 @@ Ao final de cada semana, a versão atualizada também deverá substituir a vers�
 | Versão | Data | Descrição |
 |---|---|---|
 | 1.0 | 27/11/2026 | Criação do índice inicial, contemplando os conteúdos registrados das Semanas 01, 02 e 03 até o Dia 03 — Parte 01. |
+| 1.1 | 30/11/2026 | Encerramento técnico da Semana 03 e atualização dos reforços. |
